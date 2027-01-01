@@ -1,12 +1,24 @@
-"""Tienda de demostración. VERSIÓN VULNERABLE A PROPÓSITO: usar solo en local."""
+"""Tienda de demostración. Versión corregida."""
 import hashlib
+import platform
 import sqlite3
-import subprocess
 
 from flask import Flask, request
+from markupsafe import escape
+from waitress import serve
 
 app = Flask(__name__)
-PASSWORD = "admin123"
+
+
+@app.after_request
+def cabeceras(r):
+    r.headers["Content-Security-Policy"] = (
+        "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'"
+    )
+    r.headers["X-Content-Type-Options"] = "nosniff"
+    r.headers["X-Frame-Options"] = "DENY"
+    r.headers["Cache-Control"] = "no-store"
+    return r
 
 
 def conexion():
@@ -28,19 +40,20 @@ def inicio():
 @app.get("/buscar")
 def buscar():
     q = request.args.get("q", "")
-    filas = conexion().execute("SELECT nombre FROM productos WHERE nombre LIKE '%" + q + "%'").fetchall()
-    return f"<html><body><h1>Resultados para {q}</h1><p>{filas}</p><a href='/'>Volver</a></body></html>"
+    filas = conexion().execute("SELECT nombre FROM productos WHERE nombre LIKE ?", (f"%{q}%",)).fetchall()
+    nombres = ", ".join(f[0] for f in filas)
+    return f"<html><body><h1>Resultados para {escape(q)}</h1><p>{escape(nombres)}</p><a href='/'>Volver</a></body></html>"
 
 
 @app.get("/huella")
 def huella():
-    return {"huella": hashlib.md5(request.args.get("texto", "").encode()).hexdigest()}
+    return {"huella": hashlib.sha256(request.args.get("texto", "").encode()).hexdigest()}
 
 
 @app.get("/estado")
 def estado():
-    return {"sistema": subprocess.check_output("uname -s", shell=True, text=True).strip()}
+    return {"sistema": platform.system()}
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    serve(app, host="127.0.0.1", port=5000, ident=None)
