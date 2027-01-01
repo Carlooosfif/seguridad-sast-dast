@@ -1,0 +1,4 @@
+{
+  "43": "Falso positivo: la aplicación no abre archivos a partir de parámetros.",
+  "10106": "La prueba corre en localhost sin TLS. En producción se exige HTTPS en el proxy."
+}

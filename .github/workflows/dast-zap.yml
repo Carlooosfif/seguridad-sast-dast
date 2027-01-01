@@ -7,8 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
@@ -24,7 +24,7 @@ jobs:
             -t http://127.0.0.1:5000/ -J zap.json -r zap.html -m 2 -I
       - name: Control de seguridad (bloquea riesgo medio o alto)
         run: python scripts/control_zap.py reportes/zap.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: reporte-zap

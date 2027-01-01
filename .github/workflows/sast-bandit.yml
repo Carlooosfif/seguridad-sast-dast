@@ -6,8 +6,8 @@ jobs:
   bandit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install bandit==1.9.4
@@ -15,9 +15,10 @@ jobs:
         run: |
           mkdir -p reportes
           bandit -r app -f html -o reportes/bandit.html --exit-zero
+          { echo '## Resultado de Bandit'; echo '```'; bandit -q -r app -f txt --exit-zero; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Control de seguridad (bloquea severidad media o alta)
         run: bandit -r app --severity-level medium
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: reporte-bandit

@@ -9,6 +9,7 @@ Taller de Procesos de Software, UDLA. Carlos Ochoa.
 
 - **Bandit** lee el código Python sin ejecutarlo. Bloquea severidad media o alta.
 - **OWASP ZAP** ataca la aplicación en ejecución, solo dentro del runner. Bloquea riesgo medio o alto.
+- `excepciones_zap.json` guarda las alertas aceptadas, cada una con su motivo.
 
 ## Ejecutar en local
 
