@@ -1,0 +1,4 @@
+datos.db
+__pycache__/
+reportes/
+.venv/

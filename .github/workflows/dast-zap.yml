@@ -1,0 +1,31 @@
+name: DAST - OWASP ZAP
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Levantar la aplicación
+        run: |
+          nohup python app/main.py > app.log 2>&1 &
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5000/ > /dev/null
+      - name: Escaneo activo con OWASP ZAP
+        run: |
+          mkdir -p reportes && chmod 777 reportes
+          docker run --rm --network host -v "$PWD/reportes:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable zap-full-scan.py \
+            -t http://127.0.0.1:5000/ -J zap.json -r zap.html -m 2 -I
+      - name: Control de seguridad (bloquea riesgo medio o alto)
+        run: python scripts/control_zap.py reportes/zap.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reporte-zap
+          path: reportes/

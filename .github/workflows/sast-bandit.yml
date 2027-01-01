@@ -1,0 +1,24 @@
+name: SAST - Bandit
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  bandit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install bandit==1.9.4
+      - name: Generar reporte completo
+        run: |
+          mkdir -p reportes
+          bandit -r app -f html -o reportes/bandit.html --exit-zero
+      - name: Control de seguridad (bloquea severidad media o alta)
+        run: bandit -r app --severity-level medium
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reporte-bandit
+          path: reportes/
